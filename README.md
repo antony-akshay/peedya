@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Peedya
 
-## Getting Started
+Peedya is a restaurant management workspace: floor plans, reservations, orders,
+and billing brought together in one calm interface. This repository is the
+Next.js application shell, starting with production-conscious Google
+authentication.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Server Actions, Cache Components)
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Auth.js / NextAuth v5 with the Google provider
+- Vitest for unit tests
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+cp .env.example .env.local
+```
+
+Fill in the four values in `.env.local`:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `AUTH_SECRET` (`openssl rand -base64 32`)
+- `AUTH_URL` (`http://localhost:3000` in development)
+
+Then start the dev server:
+
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Signed-out visitors are redirected to `/login`,
+where they sign in with Google. After signing in they land on `/dashboard`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For the full Google Cloud Console setup, including the exact callback URI, see
+[`docs/authentication.md`](docs/authentication.md).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+```bash
+bun dev           # development server
+bun build         # production build
+bun start         # run the production build
+bun lint          # ESLint
+bun run typecheck # tsc --noEmit
+bun run test      # Vitest (single run)
+bun run test:watch
+```
 
-To learn more about Next.js, take a look at the following resources:
+`bun run build` requires the four auth environment variables to be present.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What exists today
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Google OAuth sign-in and sign-out with secure, HTTP-only JWT sessions
+- `/login` with loading and error states
+- Protected `/dashboard` and `/dashboard/settings`
+- Placeholder dashboard modules for future restaurant features
+- Narrow user profile display (name, email, Google profile photo)
+- Unit tests for auth configuration, redirect safety, route protection, server
+  actions, error mapping, and the session guard
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There is no database yet. Session and account persistence decisions are
+documented in [`docs/authentication.md`](docs/authentication.md).
